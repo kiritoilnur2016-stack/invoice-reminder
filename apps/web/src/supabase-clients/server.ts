@@ -1,8 +1,11 @@
-import { Database } from '@/lib/database.types';
+﻿import { Database } from '@/lib/database.types';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 
 export const createSupabaseClient = async () => {
+  await connection();
+
   const cookieStore = await cookies();
 
   return createServerClient<Database>(
@@ -19,9 +22,7 @@ export const createSupabaseClient = async () => {
               cookieStore.set(name, value, options)
             );
           } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing
-            // user sessions.
+            // Session refresh is handled by middleware.
           }
         },
       },

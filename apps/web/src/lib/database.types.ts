@@ -106,8 +106,116 @@ export type Database = {
           owner_id?: string | null
         }
         Relationships: []
-      }
-    }
+      },
+      clients: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          company: string | null
+          email: string | null
+          phone: string | null
+          notes: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          name: string
+          company?: string | null
+          email?: string | null
+          phone?: string | null
+          notes?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          company?: string | null
+          email?: string | null
+          phone?: string | null
+          notes?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      },
+      invoices: {
+        Row: {
+          id: string
+          user_id: string
+          client_name: string
+          client_email: string | null
+          amount: number
+          due_date: string
+          status: string | null
+          created_at: string
+          last_reminded_at: string | null
+          client_id: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          client_name: string
+          client_email?: string | null
+          amount: number
+          due_date: string
+          status?: string | null
+          created_at?: string
+          last_reminded_at?: string | null
+          client_id?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          client_name?: string
+          client_email?: string | null
+          amount?: number
+          due_date?: string
+          status?: string | null
+          created_at?: string
+          last_reminded_at?: string | null
+          client_id?: string | null
+        }
+        Relationships: []
+      },
+      invoice_reminders: {
+        Row: {
+          id: string
+          invoice_id: string
+          user_id: string
+          recipient_email: string
+          status: string
+          resend_id: string | null
+          error_message: string | null
+          sent_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          invoice_id: string
+          user_id: string
+          recipient_email: string
+          status?: string
+          resend_id?: string | null
+          error_message?: string | null
+          sent_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          invoice_id?: string
+          user_id?: string
+          recipient_email?: string
+          status?: string
+          resend_id?: string | null
+          error_message?: string | null
+          sent_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      },
+    },
     Views: {
       [_ in never]: never
     }

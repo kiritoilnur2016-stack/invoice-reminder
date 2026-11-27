@@ -1,8 +1,8 @@
-import { redirect } from 'next/navigation';
+﻿import { redirect } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 
-import { DynamicBreadcrumb } from '@/components/dynamic-breadcrumb';
-import { ModeToggle } from '@/components/ui/mode-toggle';
+
+
 import { Separator } from '@/components/ui/separator';
 import {
   SidebarInset,
@@ -23,17 +23,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="min-w-0 overflow-hidden">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur-md">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-[#101715] text-white border-white/10 px-4 backdrop-blur-md">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <Suspense fallback={null}>
-            <DynamicBreadcrumb />
+            <span className="text-sm text-slate-300">Рабочее пространство / Финансы</span>
           </Suspense>
           <div className="ml-auto">
-            <ModeToggle />
+            
           </div>
         </header>
-        <div className="flex min-h-[calc(100svh-3.5rem)] flex-1 flex-col bg-muted/15">
+        <div className="flex min-h-[calc(100svh-3.5rem)] flex-1 flex-col bg-[#0b100f]">
           <Suspense fallback={null}>
             <AuthGuard>{children}</AuthGuard>
           </Suspense>
@@ -42,3 +42,4 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     </SidebarProvider>
   );
 }
+

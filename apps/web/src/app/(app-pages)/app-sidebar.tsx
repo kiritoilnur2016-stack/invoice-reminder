@@ -1,7 +1,7 @@
-import { Suspense } from 'react';
+﻿import { Suspense } from 'react';
 import Link from 'next/link';
+import { FileText } from 'lucide-react';
 
-import { Brand } from '@/components/brand';
 import {
   Sidebar,
   SidebarHeader,
@@ -9,26 +9,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+
 import { getCachedLoggedInVerifiedSupabaseUser } from '@/rsc-data/supabase';
 import { AppSidebarContent } from './app-sidebar-client';
-
-async function SidebarHeaderContent() {
-  'use cache';
-
-  return (
-    <SidebarHeader>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton size="lg" asChild tooltip="Nextbase home">
-            <Link href="/">
-              <Brand showTagline />
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarHeader>
-  );
-}
 
 async function SidebarContentWrapper() {
   const { user } = await getCachedLoggedInVerifiedSupabaseUser();
@@ -37,8 +20,31 @@ async function SidebarContentWrapper() {
 
 export async function AppSidebar() {
   return (
-    <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeaderContent />
+    <Sidebar
+      collapsible="icon"
+      className="border-r border-white/10 [--sidebar:#101715] [--sidebar-foreground:#d1d5db] [--sidebar-accent:#17382d] [--sidebar-accent-foreground:#34d399] [--sidebar-border:#26332e]"
+    >
+      <SidebarHeader className="p-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild tooltip="PayFlow">
+              <Link href="/dashboard">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white">
+                  <FileText className="size-5" />
+                </div>
+                <div className="grid flex-1 text-left">
+                  <span className="text-lg font-bold text-white">
+                    Pay<span className="text-emerald-400">Flow</span>
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    Управление финансами
+                  </span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
       <Suspense fallback={null}>
         <SidebarContentWrapper />
       </Suspense>

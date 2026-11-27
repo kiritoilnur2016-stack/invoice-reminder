@@ -1,13 +1,14 @@
-'use client';
+﻿'use client';
 
 import type { User } from '@supabase/supabase-js';
 import {
   ChevronUp,
   ExternalLink,
   LayoutDashboard,
-  LockKeyhole,
+  Users,
+
   LogOut,
-  Plus,
+
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,7 +27,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupAction,
+
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
@@ -37,8 +38,9 @@ import {
 import { signOutAction } from '@/data/auth/sign-out';
 
 const navigationItems = [
-  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-  { title: 'Private items', url: '/private-items', icon: LockKeyhole },
+  { title: 'Клиенты', url: '/dashboard/clients', icon: Users },
+  { title: 'Обзор финансов', url: '/dashboard', icon: LayoutDashboard },
+
 ];
 
 export function AppSidebarContent({ user }: { user: User }) {
@@ -66,15 +68,10 @@ export function AppSidebarContent({ user }: { user: User }) {
 
   return (
     <>
-      <SidebarContent>
+      <SidebarContent className="text-slate-300">
         <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-          <SidebarGroupAction asChild title="Create private item">
-            <Link href="/dashboard/new">
-              <Plus aria-hidden="true" />
-              <span className="sr-only">Create private item</span>
-            </Link>
-          </SidebarGroupAction>
+          <SidebarGroupLabel>Управление</SidebarGroupLabel>
+          
           <SidebarGroupContent>
             <SidebarMenu>
               {navigationItems.map((item) => {
@@ -88,7 +85,7 @@ export function AppSidebarContent({ user }: { user: User }) {
                     <SidebarMenuButton
                       asChild
                       isActive={isActive}
-                      tooltip={item.title}
+                      tooltip={item.title} className="text-slate-300 hover:text-white data-[active=true]:text-emerald-400"
                     >
                       <Link href={item.url}>
                         <Icon aria-hidden="true" />
@@ -103,7 +100,7 @@ export function AppSidebarContent({ user }: { user: User }) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="text-slate-300">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -118,7 +115,7 @@ export function AppSidebarContent({ user }: { user: User }) {
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-semibold">{userName}</span>
+                    <span className="truncate font-semibold text-slate-200">{userName}</span>
                     <span className="truncate text-xs text-muted-foreground">
                       {userEmail}
                     </span>
@@ -142,13 +139,13 @@ export function AppSidebarContent({ user }: { user: User }) {
                 <DropdownMenuItem asChild>
                   <Link href="/">
                     <ExternalLink aria-hidden="true" />
-                    View public site
+                    Главная страница
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut} disabled={isPending}>
                   <LogOut aria-hidden="true" />
-                  {isPending ? 'Signing out...' : 'Sign out'}
+                  {isPending ? 'Выход...' : 'Выйти из аккаунта'}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -159,3 +156,6 @@ export function AppSidebarContent({ user }: { user: User }) {
     </>
   );
 }
+
+
+

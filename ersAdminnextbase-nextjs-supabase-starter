@@ -1,0 +1,77 @@
+[1mdiff --git a/apps/web/src/app/(external-pages)/layout.tsx b/apps/web/src/app/(external-pages)/layout.tsx[m
+[1mindex 8a91f98..7b25ad8 100644[m
+[1m--- a/apps/web/src/app/(external-pages)/layout.tsx[m
+[1m+++ b/apps/web/src/app/(external-pages)/layout.tsx[m
+[36m@@ -1,11 +1,10 @@[m
+[31m-import Footer from '@/components/Footer';[m
+[32m+[m
+ import { type ReactNode } from 'react';[m
+ [m
+ export default function ExternalLayout({ children }: { children: ReactNode }) {[m
+   return ([m
+     <div className="flex min-h-screen flex-col">[m
+       <main className="flex-1">{children}</main>[m
+[31m-      <Footer />[m
+     </div>[m
+   );[m
+ }[m
+[1mdiff --git a/apps/web/src/app/layout.tsx b/apps/web/src/app/layout.tsx[m
+[1mindex 0a0d8e3..a68704d 100644[m
+[1m--- a/apps/web/src/app/layout.tsx[m
+[1m+++ b/apps/web/src/app/layout.tsx[m
+[36m@@ -1,11 +1,19 @@[m
+ import Footer from '@/components/Footer';[m
+[32m+[m[32mimport '@/styles/globals.css';[m
+ import { type ReactNode } from 'react';[m
+[32m+[m[32mimport { ClientLayout } from './ClientLayout';[m
+ [m
+[31m-export default function ExternalLayout({ children }: { children: ReactNode }) {[m
+[32m+[m[32mexport default function RootLayout({ children }: { children: ReactNode }) {[m
+   return ([m
+[31m-    <div className="flex min-h-screen flex-col">[m
+[31m-      <main className="flex-1">{children}</main>[m
+[31m-      <Footer />[m
+[31m-    </div>[m
+[32m+[m[32m    <html lang="ru">[m
+[32m+[m[32m      <body>[m
+[32m+[m[32m        <ClientLayout>[m
+[32m+[m[32m          <div className="flex min-h-screen flex-col">[m
+[32m+[m[32m            <main className="flex-1">{children}</main>[m
+[32m+[m[32m            <Footer />[m
+[32m+[m[32m          </div>[m
+[32m+[m[32m        </ClientLayout>[m
+[32m+[m[32m      </body>[m
+[32m+[m[32m    </html>[m
+   );[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/apps/web/src/styles/globals.css b/apps/web/src/styles/globals.css[m
+[1mindex 8442f78..59d12ae 100644[m
+[1m--- a/apps/web/src/styles/globals.css[m
+[1m+++ b/apps/web/src/styles/globals.css[m
+[36m@@ -1,4 +1,6 @@[m
+ @import 'tailwindcss';[m
+[32m+[m[32m@import 'tw-animate-css';[m
+[32m+[m[32m@import './utils.css';[m
+ [m
+ @source "../**/*.{js,ts,jsx,tsx,mdx}";[m
+ @source "../../content/**/*.mdx";[m
+[36m@@ -8,8 +10,6 @@[m
+ }[m
+ [m
+ @plugin "@tailwindcss/forms";[m
+[31m-@import 'tw-animate-css';[m
+[31m-[m
+ :root {[m
+   --card: oklch(1 0 0);[m
+   --card-foreground: oklch(0.145 0 0);[m
+[36m@@ -177,9 +177,6 @@[m
+     font-feature-settings: 'rlig' 1, 'calt' 1;[m
+   }[m
+ }[m
+[31m-[m
+[31m-@import './utils.css';[m
+[31m-[m
+ @custom-variant dark (&:is(.dark *));[m
+ [m
+ @layer base {[m

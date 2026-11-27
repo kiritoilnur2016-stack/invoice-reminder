@@ -1,118 +1,266 @@
+
 import {
   ArrowRight,
-  Check,
-  LockKeyhole,
+  ArrowUpRight,
+  BellRing,
+  CheckCircle2,
+  Clock3,
+  FileText,
   MoreHorizontal,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
 
-import { Github } from '@/components/icons/github';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from '@/components/ui/item';
 
-const previewItems = ['Launch checklist', 'Customer notes', 'Product roadmap'];
+const stats = [
+  {
+    label: 'Получено оплат',
+    value: '₽128 450',
+    change: '+12.8%',
+    icon: Wallet,
+  },
+  {
+    label: 'Ожидают оплаты',
+    value: '₽24 800',
+    change: '8 счетов',
+    icon: Clock3,
+  },
+];
+
+const invoices = [
+  {
+    name: 'Дизайн сайта',
+    client: 'Александр Иванов',
+    amount: '₽45 000',
+    status: 'Оплачен',
+    paid: true,
+  },
+  {
+    name: 'Разработка проекта',
+    client: 'ООО «Технологии»',
+    amount: '₽32 500',
+    status: 'Ожидает',
+    paid: false,
+  },
+  {
+    name: 'Техническая поддержка',
+    client: 'Мария Смирнова',
+    amount: '₽18 000',
+    status: 'Оплачен',
+    paid: true,
+  },
+];
 
 export function HomeHero() {
   return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,var(--color-muted),transparent_45%)]" />
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-32">
-        <div className="max-w-2xl space-y-7">
-          <Badge variant="secondary" className="gap-1.5 rounded-full px-3 py-1">
-            <Check className="size-3.5" aria-hidden="true" />
-            Open-source starter kit
+    <section className="relative isolate overflow-hidden bg-[#090D18] text-white">
+      {/* Фоновые свечения */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-blue-600/20 blur-[140px]" />
+        <div className="absolute right-0 top-1/2 h-80 w-80 rounded-full bg-indigo-600/10 blur-[120px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:64px_64px]" />
+      </div>
+
+      <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:py-32">
+
+        {/* Левая часть */}
+        <div className="relative z-10 max-w-2xl">
+          <Badge className="mb-8 rounded-full border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-blue-300 hover:bg-blue-500/10">
+            <span className="mr-2 inline-block size-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />
+            Умная автоматизация платежей
           </Badge>
-          <div className="space-y-5">
-            <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
-              Build your SaaS product faster.
-            </h1>
-            <p className="max-w-xl text-pretty text-lg leading-8 text-muted-foreground">
-              Start with secure authentication, a typed Supabase database, and
-              an accessible shadcn/ui foundation that is ready for real product
-              work.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
+
+          <h1 className="text-balance text-5xl font-bold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+            Хватит выпрашивать деньги у клиентов.
+            <span className="mt-3 block bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-300 bg-clip-text text-transparent">
+              Пора получать оплату вовремя.
+            </span>
+          </h1>
+
+          <p className="mt-8 max-w-xl text-lg leading-8 text-slate-400 sm:text-xl">
+            Invoice Ninja автоматически напоминает клиентам об оплате,
+            отправляет вежливые письма и помогает контролировать каждый счёт.
+            Больше никаких неловких разговоров о деньгах.
+          </p>
+
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+            <Button
+              asChild
+              size="lg"
+              className="h-14 rounded-xl bg-blue-600 px-8 text-base font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-1 hover:bg-blue-500"
+            >
               <Link href="/sign-up">
-                Get started
-                <ArrowRight aria-hidden="true" />
+                Начать бесплатно
+                <ArrowRight className="ml-2 size-5" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link
-                href="https://github.com/imbhargav5/nextbase-nextjs-supabase-starter"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Github aria-hidden="true" />
-                View source
-              </Link>
-            </Button>
+
+            <div className="flex items-center gap-3 px-2 text-sm text-slate-400">
+              <CheckCircle2 className="size-5 text-emerald-400" />
+              Первые 7 дней бесплатно
+            </div>
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            {['Next.js 16', 'Supabase Auth', 'Type-safe schema'].map((item) => (
-              <span key={item} className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-foreground" aria-hidden="true" />
-                {item}
-              </span>
-            ))}
+
+          <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/10 pt-7 text-sm text-slate-400">
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="size-4 text-emerald-400" />
+              Без банковской карты
+            </span>
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="size-4 text-emerald-400" />
+              Автоматические письма
+            </span>
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl">
-          <div className="absolute -inset-8 -z-10 rounded-full bg-muted/70 blur-3xl" />
-          <Card className="overflow-hidden border-border/70 shadow-xl shadow-foreground/5">
-            <CardHeader className="border-b bg-muted/30">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <CardTitle className="text-base">Private items</CardTitle>
-                  <CardDescription>Your secure workspace</CardDescription>
+        {/* Правая часть — демонстрация интерфейса */}
+        <div className="relative mx-auto w-full max-w-2xl">
+          <div className="absolute -inset-8 rounded-full bg-blue-500/10 blur-[90px]" />
+
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#111827]/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
+
+            {/* Заголовок панели */}
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-5 sm:px-7">
+              <div>
+                <div className="text-sm font-semibold text-white">
+                  Обзор платежей
                 </div>
-                <Badge variant="outline" className="gap-1.5 bg-background">
-                  <LockKeyhole className="size-3" aria-hidden="true" />
-                  Protected
-                </Badge>
+                <div className="mt-1 text-xs text-slate-500">
+                  Демонстрация интерфейса
+                </div>
               </div>
-            </CardHeader>
-            <CardContent className="p-3 sm:p-4">
-              <ItemGroup className="gap-2">
-                {previewItems.map((item, index) => (
-                  <Item key={item} variant={index === 0 ? 'muted' : 'outline'}>
-                    <ItemMedia variant="icon">
-                      <LockKeyhole aria-hidden="true" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{item}</ItemTitle>
-                      <span className="text-xs text-muted-foreground">
-                        Updated {index + 1} day{index === 0 ? '' : 's'} ago
-                      </span>
-                    </ItemContent>
-                    <ItemActions>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${item}`}>
-                        <MoreHorizontal aria-hidden="true" />
-                      </Button>
-                    </ItemActions>
-                  </Item>
-                ))}
-              </ItemGroup>
-            </CardContent>
-          </Card>
+
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-emerald-400" />
+                <span className="text-xs text-emerald-400">Активен</span>
+                <MoreHorizontal className="ml-2 size-5 text-slate-500" />
+              </div>
+            </div>
+
+            <div className="space-y-6 p-5 sm:p-7">
+
+              {/* Статистика */}
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {stats.map((stat) => {
+                  const Icon = stat.icon;
+
+                  return (
+                    <div
+                      key={stat.label}
+                      className="rounded-xl border border-white/10 bg-white/[0.035] p-4 sm:p-5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-slate-400">
+                          {stat.label}
+                        </span>
+                        <Icon className="size-4 text-blue-400" />
+                      </div>
+
+                      <div className="mt-4 text-xl font-bold text-white sm:text-2xl">
+                        {stat.value}
+                      </div>
+
+                      <div className="mt-2 flex items-center gap-1 text-xs text-emerald-400">
+                        <TrendingUp className="size-3.5" />
+                        {stat.change}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Список счетов */}
+              <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+                  <div className="font-semibold text-white">
+                    Последние счета
+                  </div>
+                  <span className="text-xs text-blue-400">
+                    Все счета <ArrowUpRight className="inline size-3" />
+                  </span>
+                </div>
+
+                <div className="divide-y divide-white/5">
+                  {invoices.map((invoice) => (
+                    <div
+                      key={invoice.name}
+                      className="flex items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-white/[0.035]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
+                          <FileText className="size-5 text-blue-400" />
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-medium text-white">
+                            {invoice.name}
+                          </div>
+                          <div className="mt-1 truncate text-xs text-slate-500">
+                            {invoice.client}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 text-right">
+                        <div className="text-sm font-semibold text-white">
+                          {invoice.amount}
+                        </div>
+                        <div
+                          className={`mt-1 inline-flex items-center gap-1 text-xs ${invoice.paid
+                              ? 'text-emerald-400'
+                              : 'text-amber-400'
+                            }`}
+                        >
+                          {invoice.paid ? (
+                            <CheckCircle2 className="size-3" />
+                          ) : (
+                            <Clock3 className="size-3" />
+                          )}
+                          {invoice.status}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Уведомление */}
+              <div className="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] p-4">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15">
+                  <BellRing className="size-4 text-emerald-400" />
+                </div>
+
+                <div>
+                  <div className="text-sm font-medium text-emerald-300">
+                    Напоминание отправлено
+                  </div>
+                  <div className="mt-1 text-xs leading-5 text-slate-400">
+                    Клиент получил вежливое письмо о предстоящей оплате.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Декоративная плавающая карточка */}
+          <div className="absolute -bottom-7 -left-5 hidden rounded-xl border border-white/10 bg-[#172033] p-4 shadow-2xl sm:block lg:-left-10">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-500/15">
+                <CheckCircle2 className="size-5 text-emerald-400" />
+              </div>
+              <div>
+                <div className="text-xs text-slate-400">
+                  Оплата получена
+                </div>
+                <div className="mt-1 font-bold text-white">
+                  + ₽12 500
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
