@@ -1,48 +1,11 @@
-import '@/styles/globals.css';
-import localFont from 'next/font/local';
-import { DynamicLayoutProviders } from './DynamicLayoutProviders';
-import { ClientLayout } from './ClientLayout';
+import Footer from '@/components/Footer';
+import { type ReactNode } from 'react';
 
-const inter = localFont({
-  src: [
-    { path: '../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: '../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: '../../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const robotoMono = localFont({
-  src: [
-    { path: '../../node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../../node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-700-normal.woff2', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-roboto-mono',
-  display: 'swap',
-});
-
-export const metadata = {
-  title: {
-    default: 'Nextbase',
-    template: '%s · Nextbase',
-  },
-  description:
-    'An open-source Next.js and Supabase starter for shipping secure products faster.',
-};
-
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default function ExternalLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${robotoMono.variable}`}>
-      <head />
-      <body>
-        <DynamicLayoutProviders>
-          <ClientLayout>
-            {children}
-          </ClientLayout>
-        </DynamicLayoutProviders>
-      </body>
-    </html>
+    <div className="flex min-h-screen flex-col">
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
   );
 }
