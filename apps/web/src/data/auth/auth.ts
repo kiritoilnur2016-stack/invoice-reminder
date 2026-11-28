@@ -6,14 +6,14 @@ import { z } from 'zod';
 
 const signUpSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(3),
+  password: z.string().min(8),
 });
 
 /**
  * Signs up a new user with email and password.
  * @param {Object} params - The parameters for sign up.
  * @param {string} params.email - The user's email address.
- * @param {string} params.password - The user's password (minimum 3 characters).
+ * @param {string} params.password - The user's password (minimum 8 characters).
  * @returns {Promise<Object>} The data returned from the sign-up process.
  * @throws {Error} If there's an error during sign up.
  */
@@ -34,7 +34,7 @@ export const signUpAction = actionClient
       throw new Error(error.message);
     }
 
-    return data;
+    return { requiresEmailConfirmation: !data.session };
   });
 
 const signInSchema = z.object({

@@ -1,148 +1,140 @@
+
 'use client';
 
 import { useAction } from 'next-safe-action/hooks';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
 
 import { AuthCard } from '@/components/Auth/AuthCard';
-import { Email } from '@/components/Auth/Email';
-import { EmailAndPassword } from '@/components/Auth/EmailAndPassword';
-import { EmailConfirmationPendingCard } from '@/components/Auth/EmailConfirmationPendingCard';
-import { RenderProviders } from '@/components/Auth/RenderProviders';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  signInWithMagicLinkAction,
-  signInWithProviderAction,
-  signUpAction,
-} from '@/data/auth/auth';
-import type { AuthProvider } from '@/types';
+import { signUpAction } from '@/data/auth/auth';
 
-interface SignUpProps {
-  next?: string;
-}
+export function SignUp({ next }: { next?: string }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
 
-export function SignUp({ next }: SignUpProps) {
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const toastRef = useRef<string | number | undefined>(undefined);
+  const { execute, status } = useAction(signUpAction, {
+    onSuccess: ({ data }) => {
+      if (data?.requiresEmailConfirmation === false) {
+        window.location.replace('/dashboard');
+        return;
+      }
 
-  const { execute: executeMagicLink, status: magicLinkStatus } = useAction(
-    signInWithMagicLinkAction,
-    {
-      onExecute: () => {
-        toastRef.current = toast.loading('Sending magic link...');
-      },
-      onSuccess: () => {
-        toast.success('A magic link has been sent to your email!', {
-          id: toastRef.current,
-        });
-        toastRef.current = undefined;
-        setSuccessMessage('A magic link has been sent to your email.');
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError ?? 'Failed to send magic link', {
-          id: toastRef.current,
-        });
-        toastRef.current = undefined;
-      },
-    }
-  );
+      if (data?.requiresEmailConfirmation === true) {
+        setConfirmed(true);
+        return;
+      }
 
-  const { execute: executeSignUp, status: signUpStatus } = useAction(
-    signUpAction,
-    {
-      onExecute: () => {
-        toastRef.current = toast.loading('Creating account...');
-      },
-      onSuccess: () => {
-        toast.success('Account created', { id: toastRef.current });
-        toastRef.current = undefined;
-        setSuccessMessage('A confirmation link has been sent to your email.');
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError ?? 'Failed to create account', {
-          id: toastRef.current,
-        });
-        toastRef.current = undefined;
-      },
-    }
-  );
+      setMessage('Не удалось проверить результат регистрации.');
+    },
+    onError: () => {
+      setMessage(
+        'Не удалось создать аккаунт. Проверьте данные или попробуйте войти.'
+      );
+    },
+  });
 
-  const { execute: executeProvider, status: providerStatus } = useAction(
-    signInWithProviderAction,
-    {
-      onExecute: () => {
-        toastRef.current = toast.loading('Requesting sign up...');
-      },
-      onSuccess: ({ data }) => {
-        toast.success('Redirecting...', { id: toastRef.current });
-        toastRef.current = undefined;
-        if (data?.url) window.location.href = data.url;
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError ?? 'Failed to sign up', {
-          id: toastRef.current,
-        });
-        toastRef.current = undefined;
-      },
-    }
-  );
+  const isLoading = status === 'executing';
 
-  if (successMessage) {
+  if (confirmed) {
     return (
-      <EmailConfirmationPendingCard
-        type="sign-up"
-        heading="Confirmation Link Sent"
-        message={successMessage}
-        resetSuccessMessage={setSuccessMessage}
-      />
+      <AuthCard
+        title="Проверьте электронную почту"
+        description="Для завершения регистрации перейдите по ссылке в письме."
+      >
+        <Button asChild className="w-full">
+          <Link href="/login">Перейти ко входу</Link>
+        </Button>
+      </AuthCard>
     );
   }
 
   return (
     <AuthCard
-      title="Register to NextBase"
-      description="Create your account and start with a secure, working foundation."
+      title="Создайте аккаунт PayFlow"
+      description="Управляйте счетами и получайте оплату вовремя."
       footer={
         <p className="w-full text-center text-sm text-muted-foreground">
-          Already have an account?{' '}
-          <Button variant="link" className="h-auto px-0" asChild>
-            <Link href="/login">Sign in</Link>
-          </Button>
+          Уже есть аккаунт?{' '}
+          <Link
+            href="/login"
+            className="font-medium text-emerald-500"
+          >
+            Войти
+          </Link>
         </p>
       }
     >
-      <Tabs defaultValue="password">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="password">Password</TabsTrigger>
-          <TabsTrigger value="magic-link">Magic Link</TabsTrigger>
-          <TabsTrigger value="social-login">Social</TabsTrigger>
-        </TabsList>
-        <TabsContent value="password" className="mt-6">
-          <EmailAndPassword
-            isLoading={signUpStatus === 'executing'}
-            onSubmit={(data) => executeSignUp({ ...data, next })}
-            view="sign-up"
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setMessage('');
+
+          if (password.length < 8) {
+            setMessage('Пароль должен содержать минимум 8 символов.');
+            return;
+          }
+
+          execute({
+            email: email.trim(),
+            password,
+          });
+        }}
+      >
+        <div className="space-y-2">
+          <label htmlFor="signup-email" className="text-sm font-medium">
+            Электронная почта
+          </label>
+
+          <input
+            id="signup-email"
+            type="email"
+            autoComplete="email"
+            placeholder="email@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={isLoading}
+            required
+            className="w-full rounded-lg border bg-background px-4 py-3 text-sm"
           />
-        </TabsContent>
-        <TabsContent value="magic-link" className="mt-6">
-          <Email
-            onSubmit={(email) => executeMagicLink({ email, next })}
-            isLoading={magicLinkStatus === 'executing'}
-            view="sign-up"
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="signup-password" className="text-sm font-medium">
+            Пароль
+          </label>
+
+          <input
+            id="signup-password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Минимум 8 символов"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            minLength={8}
+            disabled={isLoading}
+            required
+            className="w-full rounded-lg border bg-background px-4 py-3 text-sm"
           />
-        </TabsContent>
-        <TabsContent value="social-login" className="mt-6">
-          <RenderProviders
-            providers={['google', 'github', 'twitter']}
-            isLoading={providerStatus === 'executing'}
-            onProviderLoginRequested={(
-              provider: Extract<AuthProvider, 'google' | 'github' | 'twitter'>
-            ) => executeProvider({ provider, next })}
-          />
-        </TabsContent>
-      </Tabs>
+        </div>
+
+        {message && (
+          <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
+            {message}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
+        >
+          {isLoading ? 'Создаём аккаунт...' : 'Создать аккаунт'}
+        </Button>
+      </form>
     </AuthCard>
   );
 }
