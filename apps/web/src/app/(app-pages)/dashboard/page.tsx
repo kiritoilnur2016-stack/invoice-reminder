@@ -368,6 +368,111 @@ async function showHistory(i: Invoice) {
   }
 }
 
+
+  function renderInvoiceActions(i: Invoice) {
+    return (
+      <div className="flex flex-wrap gap-2">
+          {status(i) !== 'paid' && (
+            <>
+              <button
+                type="button"
+                className={secondary}
+                disabled={!!busy || !i.client_email}
+                onClick={() => void remind(i)}
+              >
+                Напомнить
+              </button>
+
+              <button
+                type="button"
+                className={secondary}
+                disabled={!!busy}
+                onClick={() => void paid(i)}
+              >
+                Оплачено
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={i.auto_reminder_enabled}
+            aria-label="Автоматические напоминания"
+            disabled={
+              !!busy ||
+              (!i.auto_reminder_enabled &&
+                (i.status !== 'unpaid' || !i.client_email?.trim()))
+            }
+            onClick={() => void toggleAutoReminder(i)}
+            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs disabled:opacity-50 ${
+              i.auto_reminder_enabled
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                : 'border-white/15 text-slate-400'
+            }`}
+          >
+            <span
+              className={`relative h-5 w-9 rounded-full transition-colors ${
+                i.auto_reminder_enabled
+                  ? 'bg-emerald-500'
+                  : 'bg-slate-600'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${
+                  i.auto_reminder_enabled
+                    ? 'left-[18px]'
+                    : 'left-0.5'
+                }`}
+              />
+            </span>
+            {i.auto_reminder_enabled ? 'Авто: вкл' : 'Авто: выкл'}
+          </button>
+
+          {status(i) === 'paid' && (
+            <button
+              type="button"
+              className={secondary}
+              disabled={!!busy}
+              title="Отменить оплату"
+              onClick={() => void paid(i)}
+            >
+              <Undo2 size={16} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={secondary}
+            disabled={!!busy}
+            onClick={() => void showHistory(i)}
+          >
+            История
+          </button>
+
+          <button
+            type="button"
+            className={secondary}
+            disabled={!!busy}
+            title="Редактировать"
+            onClick={() => edit(i)}
+          >
+            <Pencil size={16} />
+          </button>
+
+          <button
+            type="button"
+            className={secondary + ' text-red-300'}
+            disabled={!!busy}
+            title="Удалить"
+            onClick={() => void remove(i)}
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
+    )
+  }
+
   const sum = (f: (i: Invoice) => boolean) =>
     invoices.filter(f).reduce((s, i) => s + Number(i.amount), 0)
 
@@ -429,16 +534,16 @@ async function showHistory(i: Invoice) {
           </div>
         )}
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {[
             { label: 'Выставлено', value: total, color: 'text-white' },
             { label: 'Оплачено', value: received, color: 'text-emerald-400' },
             { label: 'Ожидается всего', value: outstanding, color: 'text-amber-300' },
             { label: 'Из них просрочено', value: overdue, color: 'text-red-400' }
           ].map(c => (
-            <div key={c.label} className="rounded-2xl border border-white/10 bg-[#141c19] p-5">
+            <div key={c.label} className="min-w-0 rounded-2xl border border-white/10 bg-[#141c19] p-4 sm:p-5">
               <p className="text-sm text-slate-400">{c.label}</p>
-              <p className={`mt-3 text-2xl font-bold tabular-nums ${c.color}`}>
+              <p className={`mt-3 break-words text-lg font-bold tabular-nums sm:text-2xl ${c.color}`}>
                 {loading || error && !invoices.length ? '—' : money(c.value)}
               </p>
               <p className="mt-2 text-xs text-slate-400">За всё время</p>
@@ -446,7 +551,7 @@ async function showHistory(i: Invoice) {
           ))}
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-[#141c19] p-5">
+        <section className="min-w-0 rounded-2xl border border-white/10 bg-[#141c19] p-4 sm:p-5">
           <div className="flex justify-between gap-3">
             <h2 className="font-semibold">Доля оплаченных счетов по сумме</h2>
             <span className="text-emerald-400">
@@ -589,7 +694,51 @@ async function showHistory(i: Invoice) {
               {error ? 'Не удалось получить данные.' : invoices.length ? 'По вашему запросу ничего не найдено.' : 'Пока нет счетов. Создайте первый счёт.'}
             </div>
           ) : (
-            <div className="overflow-x-auto">
+                        <>
+              <div className="grid gap-3 border-t border-white/10 p-3 lg:hidden">
+                {visible.map(i => (
+                  <article
+                    key={i.id}
+                    className="min-w-0 space-y-4 rounded-xl border border-white/10 bg-[#101816] p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-semibold">
+                          {i.client_name}
+                        </p>
+                        <p className="mt-1 break-all text-xs text-slate-400">
+                          {i.client_email || 'Email не указан'}
+                        </p>
+                      </div>
+
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs ${
+                        status(i) === 'paid'
+                          ? 'bg-emerald-500/10 text-emerald-300'
+                          : status(i) === 'overdue'
+                            ? 'bg-red-500/10 text-red-300'
+                            : 'bg-amber-500/10 text-amber-300'
+                      }`}>
+                        {labels[status(i)]}
+                      </span>
+                    </div>
+
+                    <div>
+                      <p className="break-words text-2xl font-bold tabular-nums">
+                        {money(Number(i.amount))}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-400">
+                        Срок оплаты: {formatDate(i.due_date)}
+                      </p>
+                    </div>
+
+                    <div className="border-t border-white/10 pt-3">
+                      {renderInvoiceActions(i)}
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-y border-white/10 bg-black/10 text-slate-400">
                   <tr>
@@ -629,118 +778,19 @@ async function showHistory(i: Invoice) {
         </span>
       </td>
 
-      <td className="px-5 py-4">
-        <div className="flex flex-wrap gap-2">
-          {status(i) !== 'paid' && (
-            <>
-              <button
-                type="button"
-                className={secondary}
-                disabled={!!busy || !i.client_email}
-                onClick={() => void remind(i)}
-              >
-                Напомнить
-              </button>
-
-              <button
-                type="button"
-                className={secondary}
-                disabled={!!busy}
-                onClick={() => void paid(i)}
-              >
-                Оплачено
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={i.auto_reminder_enabled}
-            aria-label="Автоматические напоминания"
-            disabled={
-              !!busy ||
-              (!i.auto_reminder_enabled &&
-                (i.status !== 'unpaid' || !i.client_email?.trim()))
-            }
-            onClick={() => void toggleAutoReminder(i)}
-            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs disabled:opacity-50 ${
-              i.auto_reminder_enabled
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                : 'border-white/15 text-slate-400'
-            }`}
-          >
-            <span
-              className={`relative h-5 w-9 rounded-full transition-colors ${
-                i.auto_reminder_enabled
-                  ? 'bg-emerald-500'
-                  : 'bg-slate-600'
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${
-                  i.auto_reminder_enabled
-                    ? 'left-[18px]'
-                    : 'left-0.5'
-                }`}
-              />
-            </span>
-            {i.auto_reminder_enabled ? 'Авто: вкл' : 'Авто: выкл'}
-          </button>
-
-          {status(i) === 'paid' && (
-            <button
-              type="button"
-              className={secondary}
-              disabled={!!busy}
-              title="Отменить оплату"
-              onClick={() => void paid(i)}
-            >
-              <Undo2 size={16} />
-            </button>
-          )}
-
-          <button
-            type="button"
-            className={secondary}
-            disabled={!!busy}
-            onClick={() => void showHistory(i)}
-          >
-            История
-          </button>
-
-          <button
-            type="button"
-            className={secondary}
-            disabled={!!busy}
-            title="Редактировать"
-            onClick={() => edit(i)}
-          >
-            <Pencil size={16} />
-          </button>
-
-          <button
-            type="button"
-            className={secondary + ' text-red-300'}
-            disabled={!!busy}
-            title="Удалить"
-            onClick={() => void remove(i)}
-          >
-            <Trash2 size={16} />
-          </button>
-        </div>
-      </td>
+      <td className="px-5 py-4">{renderInvoiceActions(i)}</td>
     </tr>
   ))}
 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
 
         {historyInvoice && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-            <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#141c19] p-6 shadow-2xl">
+            <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#141c19] p-6 shadow-2xl">
 
               <div className="mb-6 flex items-center justify-between gap-4">
                 <div>
@@ -781,7 +831,7 @@ async function showHistory(i: Invoice) {
                       className="rounded-xl border border-white/10 bg-[#0b100f] p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <span className="text-sm text-slate-300">
+                        <span className="break-all text-sm text-slate-300">
                           {reminder.recipient_email}
                         </span>
 
