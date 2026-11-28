@@ -1,3 +1,4 @@
+
 import { CircleAlert } from 'lucide-react';
 import Link from 'next/link';
 
@@ -7,16 +8,26 @@ import { Button } from '@/components/ui/button';
 export default function AuthErrorPage() {
   return (
     <AuthCard
-      title="Authentication error"
-      description="The authentication link could not be completed. It may have expired or already been used."
+      title="Ошибка авторизации"
+      description="Ссылка недействительна, устарела или уже была использована."
       icon={<CircleAlert aria-hidden="true" />}
     >
-      <div className="grid gap-2">
-        <Button asChild>
-          <Link href="/login">Try signing in again</Link>
+      <div className="grid gap-3">
+        <Button
+          asChild
+          className="bg-emerald-600 text-white hover:bg-emerald-700"
+        >
+          <Link href="/login">Попробовать войти снова</Link>
         </Button>
+
         <Button variant="ghost" asChild>
-          <Link href="/">Return home</Link>
+          <Link href="/forgot-password">
+            Восстановить пароль
+          </Link>
+        </Button>
+
+        <Button variant="ghost" asChild>
+          <Link href="/">На главную</Link>
         </Button>
       </div>
     </AuthCard>

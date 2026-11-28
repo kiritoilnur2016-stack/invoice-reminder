@@ -1,65 +1,97 @@
+
 'use client';
 
 import { KeyRound } from 'lucide-react';
 import { useAction } from 'next-safe-action/hooks';
 import Link from 'next/link';
-import { useRef, useState, type JSX } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
 
 import { AuthCard } from '@/components/Auth/AuthCard';
-import { Email } from '@/components/Auth/Email';
-import { EmailConfirmationPendingCard } from '@/components/Auth/EmailConfirmationPendingCard';
 import { Button } from '@/components/ui/button';
 import { resetPasswordAction } from '@/data/auth/auth';
 
-export function ForgotPassword(): JSX.Element {
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const toastRef = useRef<string | number | undefined>(undefined);
+export function ForgotPassword() {
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [sent, setSent] = useState(false);
 
   const { execute, status } = useAction(resetPasswordAction, {
-    onExecute: () => {
-      toastRef.current = toast.loading('Sending password reset link...');
-    },
-    onSuccess: () => {
-      toast.success('Password reset link sent', { id: toastRef.current });
-      toastRef.current = undefined;
-      setSuccessMessage('A password reset link has been sent to your email.');
-    },
-    onError: ({ error }) => {
-      toast.error(error.serverError ?? 'Failed to send password reset link', {
-        id: toastRef.current,
-      });
-      toastRef.current = undefined;
+    onSuccess: () => setSent(true),
+    onError: () => {
+      setMessage(
+        'Не удалось отправить запрос. Попробуйте немного позже.'
+      );
     },
   });
 
-  if (successMessage) {
+  const isLoading = status === 'executing';
+
+  if (sent) {
     return (
-      <EmailConfirmationPendingCard
-        message={successMessage}
-        heading="Reset link sent"
-        type="reset-password"
-        resetSuccessMessage={setSuccessMessage}
-      />
+      <AuthCard
+        title="Проверьте почту"
+        description="Если аккаунт с таким адресом существует, вы получите письмо для восстановления пароля."
+      >
+        <Button asChild className="w-full">
+          <Link href="/login">Вернуться ко входу</Link>
+        </Button>
+      </AuthCard>
     );
   }
 
   return (
     <AuthCard
-      title="Forgot your password?"
-      description="Enter your email and we will send you a secure password reset link."
+      title="Восстановление пароля"
+      description="Введите электронную почту вашего аккаунта PayFlow."
       icon={<KeyRound aria-hidden="true" />}
       footer={
-        <Button variant="link" className="mx-auto h-auto" asChild>
-          <Link href="/login">Back to sign in</Link>
-        </Button>
+        <Link
+          href="/login"
+          className="mx-auto text-sm text-emerald-400"
+        >
+          Вернуться ко входу
+        </Link>
       }
     >
-      <Email
-        onSubmit={(email) => execute({ email })}
-        isLoading={status === 'executing'}
-        view="forgot-password"
-      />
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setMessage('');
+          execute({ email: email.trim() });
+        }}
+      >
+        <div className="space-y-2">
+          <label htmlFor="reset-email" className="text-sm font-medium">
+            Электронная почта
+          </label>
+          <input
+            id="reset-email"
+            type="email"
+            autoComplete="email"
+            placeholder="email@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={isLoading}
+            required
+            className="w-full rounded-lg border bg-background px-4 py-3 text-sm"
+          />
+        </div>
+
+        {message && (
+          <p role="alert" className="text-sm text-red-400">
+            {message}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
+        >
+          {isLoading ? 'Отправляем...' : 'Восстановить пароль'}
+        </Button>
+      </form>
     </AuthCard>
   );
 }

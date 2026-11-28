@@ -1,162 +1,119 @@
+
 'use client';
 
 import { useAction } from 'next-safe-action/hooks';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
 
 import { AuthCard } from '@/components/Auth/AuthCard';
-import { Email } from '@/components/Auth/Email';
-import { EmailAndPassword } from '@/components/Auth/EmailAndPassword';
-import { EmailConfirmationPendingCard } from '@/components/Auth/EmailConfirmationPendingCard';
-import { RedirectingPleaseWaitCard } from '@/components/Auth/RedirectingPleaseWaitCard';
-import { RenderProviders } from '@/components/Auth/RenderProviders';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  signInWithMagicLinkAction,
-  signInWithPasswordAction,
-  signInWithProviderAction,
-} from '@/data/auth/auth';
-import type { AuthProvider } from '@/types';
+import { signInWithPasswordAction } from '@/data/auth/auth';
 
 export function Login({ next }: { next?: string }) {
-  const [emailSentSuccessMessage, setEmailSentSuccessMessage] = useState<
-    string | null
-  >(null);
-  const [redirectInProgress, setRedirectInProgress] = useState(false);
-  const toastRef = useRef<string | number | undefined>(undefined);
-  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
 
-  function redirectToDashboard() {
-    router.push(next ? `/auth/callback?next=${next}` : '/dashboard');
-  }
-
-  const { execute: executeMagicLink, status: magicLinkStatus } = useAction(
-    signInWithMagicLinkAction,
-    {
-      onExecute: () => {
-        toastRef.current = toast.loading('Sending magic link...');
-      },
-      onSuccess: () => {
-        toast.success('A magic link has been sent to your email!', {
-          id: toastRef.current,
-        });
-        toastRef.current = undefined;
-        setEmailSentSuccessMessage('A magic link has been sent to your email.');
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError ?? 'Failed to send magic link', {
-          id: toastRef.current,
-        });
-        toastRef.current = undefined;
-      },
-    }
-  );
-
-  const { execute: executePassword, status: passwordStatus } = useAction(
+  const { execute, status } = useAction(
     signInWithPasswordAction,
     {
-      onExecute: () => {
-        toastRef.current = toast.loading('Signing in...');
-      },
       onSuccess: () => {
-        toast.success('Signed in', { id: toastRef.current });
-        toastRef.current = undefined;
-        redirectToDashboard();
-        setRedirectInProgress(true);
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError ?? 'Failed to sign in', {
-          id: toastRef.current,
-        });
-        toastRef.current = undefined;
-      },
-    }
-  );
-
-  const { execute: executeProvider, status: providerStatus } = useAction(
-    signInWithProviderAction,
-    {
-      onExecute: () => {
-        toastRef.current = toast.loading('Requesting sign in...');
-      },
-      onSuccess: (payload) => {
-        toast.success('Redirecting...', { id: toastRef.current });
-        toastRef.current = undefined;
-        window.location.href = payload.data?.url || '/';
+        window.location.replace('/dashboard');
       },
       onError: () => {
-        toast.error('Failed to sign in', { id: toastRef.current });
-        toastRef.current = undefined;
+        setMessage(
+          'Не удалось войти. Проверьте электронную почту и пароль.'
+        );
       },
     }
   );
 
-  if (emailSentSuccessMessage) {
-    return (
-      <EmailConfirmationPendingCard
-        type="login"
-        heading="Check your inbox"
-        message={emailSentSuccessMessage}
-        resetSuccessMessage={setEmailSentSuccessMessage}
-      />
-    );
-  }
-
-  if (redirectInProgress) {
-    return (
-      <RedirectingPleaseWaitCard
-        message="Please wait while we open your protected workspace."
-        heading="Opening your dashboard"
-      />
-    );
-  }
+  const isLoading = status === 'executing';
 
   return (
     <AuthCard
-      title="Login to NextBase"
-      description="Choose the sign-in method that works best for you."
+      title="Вход в PayFlow"
+      description="Войдите в личный кабинет для управления финансами."
       footer={
         <p className="w-full text-center text-sm text-muted-foreground">
-          New to Nextbase?{' '}
-          <Button variant="link" className="h-auto px-0" asChild>
-            <Link href="/sign-up">Create an account</Link>
-          </Button>
+          Нет аккаунта?{' '}
+          <Link
+            href="/sign-up"
+            className="font-medium text-emerald-400"
+          >
+            Зарегистрироваться
+          </Link>
         </p>
       }
     >
-      <Tabs defaultValue="password">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="password">Password</TabsTrigger>
-          <TabsTrigger value="magic-link">Magic Link</TabsTrigger>
-          <TabsTrigger value="social-login">Social</TabsTrigger>
-        </TabsList>
-        <TabsContent value="password" className="mt-6">
-          <EmailAndPassword
-            isLoading={passwordStatus === 'executing'}
-            onSubmit={(data) => executePassword(data)}
-            view="sign-in"
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setMessage('');
+          execute({
+            email: email.trim(),
+            password,
+          });
+        }}
+      >
+        <div className="space-y-2">
+          <label htmlFor="login-email" className="text-sm font-medium">
+            Электронная почта
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            placeholder="email@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={isLoading}
+            required
+            className="w-full rounded-lg border bg-background px-4 py-3 text-sm"
           />
-        </TabsContent>
-        <TabsContent value="magic-link" className="mt-6">
-          <Email
-            onSubmit={(email) => executeMagicLink({ email, next })}
-            isLoading={magicLinkStatus === 'executing'}
-            view="sign-in"
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="login-password" className="text-sm font-medium">
+            Пароль
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Введите пароль"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={isLoading}
+            required
+            className="w-full rounded-lg border bg-background px-4 py-3 text-sm"
           />
-        </TabsContent>
-        <TabsContent value="social-login" className="mt-6">
-          <RenderProviders
-            providers={['google', 'github', 'twitter']}
-            isLoading={providerStatus === 'executing'}
-            onProviderLoginRequested={(
-              provider: Extract<AuthProvider, 'google' | 'github' | 'twitter'>
-            ) => executeProvider({ provider, next })}
-          />
-        </TabsContent>
-      </Tabs>
+        </div>
+
+        <div className="text-right">
+          <Link
+            href="/forgot-password"
+            className="text-sm text-emerald-400 hover:underline"
+          >
+            Забыли пароль?
+          </Link>
+        </div>
+
+        {message && (
+          <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+            {message}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
+        >
+          {isLoading ? 'Выполняется вход...' : 'Войти'}
+        </Button>
+      </form>
     </AuthCard>
   );
 }
