@@ -150,6 +150,7 @@ export type Database = {
           due_date: string
           status: string | null
           created_at: string
+          auto_reminder_enabled: boolean
           last_reminded_at: string | null
           client_id: string | null
         }
@@ -162,6 +163,7 @@ export type Database = {
           due_date: string
           status?: string | null
           created_at?: string
+          auto_reminder_enabled?: boolean
           last_reminded_at?: string | null
           client_id?: string | null
         }
@@ -174,6 +176,7 @@ export type Database = {
           due_date?: string
           status?: string | null
           created_at?: string
+          auto_reminder_enabled?: boolean
           last_reminded_at?: string | null
           client_id?: string | null
         }

@@ -24,6 +24,7 @@ type Invoice = {
   amount: number
   due_date: string
   status: string | null
+  auto_reminder_enabled: boolean
   last_reminded_at: string | null
 }
 type Reminder = {
@@ -264,6 +265,56 @@ const [historyError, setHistoryError] = useState('')
 
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Не удалось удалить счёт')
+    } finally {
+      lock.current = false
+      setBusy('')
+    }
+  }
+
+  async function toggleAutoReminder(i: Invoice) {
+    if (lock.current) return
+
+    const enabled = !i.auto_reminder_enabled
+
+    if (enabled && (i.status !== 'unpaid' || !i.client_email?.trim())) return
+
+    lock.current = true
+    setBusy(i.id)
+    setError('')
+    setNotice('')
+
+    try {
+      const { data: { user }, error: authError } =
+        await supabase.auth.getUser()
+
+      if (authError || !user) {
+        throw new Error('Необходимо войти в аккаунт')
+      }
+
+      const { error } = await supabase
+        .from('invoices')
+        .update({ auto_reminder_enabled: enabled })
+        .eq('id', i.id)
+        .eq('user_id', user.id)
+        .select('id')
+        .single()
+
+      if (error) throw error
+
+      setNotice(
+        enabled
+          ? 'Автоматические напоминания включены для счёта'
+          : 'Автоматические напоминания отключены'
+      )
+
+      await refresh()
+
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Не удалось изменить настройку напоминаний'
+      )
     } finally {
       lock.current = false
       setBusy('')
@@ -601,6 +652,41 @@ async function showHistory(i: Invoice) {
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={i.auto_reminder_enabled}
+            aria-label="Автоматические напоминания"
+            disabled={
+              !!busy ||
+              (!i.auto_reminder_enabled &&
+                (i.status !== 'unpaid' || !i.client_email?.trim()))
+            }
+            onClick={() => void toggleAutoReminder(i)}
+            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs disabled:opacity-50 ${
+              i.auto_reminder_enabled
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                : 'border-white/15 text-slate-400'
+            }`}
+          >
+            <span
+              className={`relative h-5 w-9 rounded-full transition-colors ${
+                i.auto_reminder_enabled
+                  ? 'bg-emerald-500'
+                  : 'bg-slate-600'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${
+                  i.auto_reminder_enabled
+                    ? 'left-[18px]'
+                    : 'left-0.5'
+                }`}
+              />
+            </span>
+            {i.auto_reminder_enabled ? 'Авто: вкл' : 'Авто: выкл'}
+          </button>
 
           {status(i) === 'paid' && (
             <button
