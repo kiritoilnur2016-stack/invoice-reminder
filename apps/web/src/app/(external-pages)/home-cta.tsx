@@ -15,17 +15,16 @@ export function HomeCTA() {
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Start with a foundation you can trust
+                Возьмите финансы под контроль
               </h2>
               <p className="leading-7 text-muted-foreground">
-                Create an account, explore the protected workspace, and make
-                Nextbase your own.
+                Создайте аккаунт и управляйте счетами, клиентами и оплатами в одном месте.
               </p>
             </div>
           </div>
           <Button asChild size="lg" className="shrink-0">
             <Link href="/sign-up">
-              Start building
+              Создать аккаунт
               <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
