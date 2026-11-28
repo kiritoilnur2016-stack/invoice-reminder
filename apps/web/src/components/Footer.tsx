@@ -12,28 +12,28 @@ const footerLinks = [
 
 export default function Footer() {
   return (
-    <footer className="border-t bg-muted/20">
+    <footer className="dark border-t border-white/10 bg-[#0b100f] text-white">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-start">
           <div className="max-w-md space-y-3">
             <Link href="/" aria-label="PayFlow — главная" className="inline-flex">
               <Brand showTagline />
             </Link>
-            <p className="text-sm leading-6 text-muted-foreground">
+            <p className="text-sm leading-6 text-slate-400">
               PayFlow помогает управлять счетами, клиентами и задолженностями в едином рабочем пространстве.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1 md:justify-end">
             {footerLinks.map((item) => (
-              <Button key={item.href} variant="ghost" size="sm" asChild>
+              <Button key={item.href} variant="ghost" size="sm" className="text-slate-300 hover:bg-white/10 hover:text-white" asChild>
                 <Link href={item.href}>{item.label}</Link>
               </Button>
             ))}
 
           </div>
         </div>
-        <Separator className="my-8" />
-        <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <Separator className="my-8 bg-white/10" />
+        <div className="flex flex-col gap-2 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 PayFlow</p>
           <p>Меньше рутины. Больше контроля.</p>
         </div>

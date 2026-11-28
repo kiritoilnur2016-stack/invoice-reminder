@@ -369,6 +369,53 @@ async function showHistory(i: Invoice) {
 }
 
 
+
+  function exportCsv() {
+    if (loading || visible.length === 0) return
+
+    const escapeCell = (value: string | number) => {
+      let text = String(value)
+
+      if (typeof value === 'string' && /^[\s\uFEFF]*[=+\-@\t\r\n]/.test(text)) {
+        text = "'" + text
+      }
+
+      return '"' + text.replace(/"/g, '""') + '"'
+    }
+
+    const rows = [
+      ['Клиент', 'Email', 'Срок оплаты', 'Сумма (RUB)', 'Статус', 'Автонапоминания'],
+      ...visible.map(i => [
+        i.client_name,
+        i.client_email ?? '',
+        formatDate(i.due_date),
+        Number(i.amount).toFixed(2).replace('.', ','),
+        labels[status(i)],
+        i.auto_reminder_enabled ? 'Включены' : 'Выключены'
+      ])
+    ]
+
+    const csv = '\uFEFF' + rows
+      .map(row => row.map(escapeCell).join(';'))
+      .join('\r\n')
+
+    const blob = new Blob([csv], {
+      type: 'text/csv;charset=utf-8;'
+    })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    link.href = url
+    link.download = `PayFlow-invoices-${today()}.csv`
+
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   function renderInvoiceActions(i: Invoice) {
     return (
       <div className="flex flex-wrap gap-2">
@@ -684,6 +731,14 @@ async function showHistory(i: Invoice) {
                 <option value="pending">Ожидаются</option>
                 <option value="overdue">Просроченные</option>
               </select>
+              <button
+                type="button"
+                className={secondary + ' w-full sm:w-auto'}
+                disabled={loading || visible.length === 0}
+                onClick={exportCsv}
+              >
+                Скачать CSV
+              </button>
             </div>
           </div>
 
