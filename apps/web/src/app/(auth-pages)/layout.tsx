@@ -49,7 +49,7 @@ export default function AuthLayout({
         </main>
 
         <footer className="px-6 py-6 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} PayFlow
+          © 2026 PayFlow
         </footer>
       </div>
 
