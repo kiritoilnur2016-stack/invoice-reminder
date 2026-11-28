@@ -215,7 +215,7 @@ const [historyError, setHistoryError] = useState('')
 
       const { error } = await supabase
         .from('invoices')
-        .update({ status: i.status === 'paid' ? 'pending' : 'paid' })
+        .update({ status: i.status === 'paid' ? 'unpaid' : 'paid' })
         .eq('id', i.id)
         .eq('user_id', user.id)
         .select('id')
