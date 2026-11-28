@@ -2,6 +2,7 @@
 'use server';
 
 import { Resend } from 'resend';
+import { createSupabaseAdminClient } from '@/supabase-clients/admin';
 import { createSupabaseClient } from '@/supabase-clients/server';
 
 function escapeHtml(value: string) {
@@ -62,6 +63,7 @@ export async function sendReminderEmail(invoiceId: string) {
       }
     }
 
+    const admin = createSupabaseAdminClient();
     const resend = new Resend(apiKey);
 
     const dueDate = new Date(
@@ -94,7 +96,7 @@ export async function sendReminderEmail(invoiceId: string) {
       });
 
     if (emailError) {
-      const { error: logError } = await supabase
+      const { error: logError } = await admin
         .from('invoice_reminders')
         .insert({
           invoice_id: invoice.id,
@@ -113,7 +115,7 @@ export async function sendReminderEmail(invoiceId: string) {
       return { error: emailError.message };
     }
 
-    const { error: logError } = await supabase
+    const { error: logError } = await admin
       .from('invoice_reminders')
       .insert({
         invoice_id: invoice.id,
@@ -131,7 +133,7 @@ export async function sendReminderEmail(invoiceId: string) {
       );
     }
 
-    const { error: updateError } = await supabase
+    const { error: updateError } = await admin
       .from('invoices')
       .update({
         last_reminded_at: new Date().toISOString(),
@@ -191,3 +193,4 @@ export async function getInvoiceReminderHistory(invoiceId: string) {
     };
   }
 }
+
