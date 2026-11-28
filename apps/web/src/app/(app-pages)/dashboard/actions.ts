@@ -1,23 +1,10 @@
-
 'use server';
 
-import { Resend } from 'resend';
+import { deliverReminder } from '@/lib/reminder-email';
 import { createSupabaseAdminClient } from '@/supabase-clients/admin';
 import { createSupabaseClient } from '@/supabase-clients/server';
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;',
-  })[char] ?? char);
-}
-
 export async function sendReminderEmail(invoiceId: string) {
-  let supabase: Awaited<ReturnType<typeof createSupabaseClient>>;
-
   try {
     const apiKey = process.env.RESEND_API_KEY;
 
@@ -25,7 +12,7 @@ export async function sendReminderEmail(invoiceId: string) {
       throw new Error('Не настроен RESEND_API_KEY');
     }
 
-    supabase = await createSupabaseClient();
+    const supabase = await createSupabaseClient();
 
     const { data: { user }, error: authError } =
       await supabase.auth.getUser();
@@ -64,6 +51,7 @@ export async function sendReminderEmail(invoiceId: string) {
     }
 
     const admin = createSupabaseAdminClient();
+
     const { data: reservation, error: reservationError } =
       await admin.rpc('reserve_reminder', {
         p_invoice_id: invoice.id,
@@ -72,6 +60,18 @@ export async function sendReminderEmail(invoiceId: string) {
       });
 
     if (reservationError) {
+      if (reservationError.message.includes('GLOBAL_DAILY_LIMIT')) {
+        throw new Error(
+          'Достигнут суточный лимит сервиса. Попробуйте позже.'
+        );
+      }
+
+      if (reservationError.message.includes('GLOBAL_MONTHLY_LIMIT')) {
+        throw new Error(
+          'Достигнут месячный лимит сервиса.'
+        );
+      }
+
       throw new Error('Не удалось проверить лимит отправки');
     }
 
@@ -90,35 +90,12 @@ export async function sendReminderEmail(invoiceId: string) {
       );
     }
 
-    const resend = new Resend(apiKey);
-
-    const dueDate = new Date(
-      `${invoice.due_date}T00:00:00`
-    ).toLocaleDateString('ru-RU');
-
-    const amount = new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-    }).format(Number(invoice.amount));
-
     const { data: emailData, error: emailError } =
-      await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL ||
-          'PayFlow <onboarding@resend.dev>',
-        to: [invoice.client_email],
-        subject: 'Напоминание об оплате счёта — PayFlow',
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 24px;">
-            <h2>Здравствуйте, ${escapeHtml(invoice.client_name)}!</h2>
-            <p>Напоминаем вам о необходимости оплаты счёта.</p>
-            <div style="background: #f3f4f6; padding: 20px; border-radius: 12px;">
-              <p>Сумма: <strong>${amount}</strong></p>
-              <p>Срок оплаты: <strong>${dueDate}</strong></p>
-            </div>
-            <p>Будем благодарны за своевременную оплату.</p>
-            <p>С уважением,<br>Команда PayFlow</p>
-          </div>
-        `,
+      await deliverReminder({
+        client_name: invoice.client_name,
+        client_email: invoice.client_email,
+        amount: invoice.amount,
+        due_date: invoice.due_date,
       });
 
     if (emailError) {
@@ -219,4 +196,3 @@ export async function getInvoiceReminderHistory(invoiceId: string) {
     };
   }
 }
-
