@@ -64,6 +64,32 @@ export async function sendReminderEmail(invoiceId: string) {
     }
 
     const admin = createSupabaseAdminClient();
+    const { data: reservation, error: reservationError } =
+      await admin.rpc('reserve_reminder', {
+        p_invoice_id: invoice.id,
+        p_user_id: user.id,
+        p_mode: 'manual',
+      });
+
+    if (reservationError) {
+      throw new Error('Не удалось проверить лимит отправки');
+    }
+
+    if (reservation !== 'ok') {
+      const messages: Record<string, string> = {
+        cooldown: 'Повторите отправку через 5 минут.',
+        daily_limit: 'Достигнут лимит: 20 попыток за 24 часа.',
+        not_found: 'Счёт не найден.',
+        not_unpaid: 'Счёт не является неоплаченным.',
+        no_email: 'У клиента не указан Email.',
+      };
+
+      throw new Error(
+        messages[reservation ?? ''] ||
+        'Отправка напоминания недоступна'
+      );
+    }
+
     const resend = new Resend(apiKey);
 
     const dueDate = new Date(

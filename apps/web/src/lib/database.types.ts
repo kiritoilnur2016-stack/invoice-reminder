@@ -220,7 +220,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      reserve_reminder: {
+        Args: {
+          p_invoice_id: string
+          p_user_id: string
+          p_mode: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
