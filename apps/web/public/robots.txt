@@ -1,9 +1,15 @@
 # *
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /auth/
+Disallow: /api/
+Disallow: /private-items
+Disallow: /private-item/
+Disallow: /update-password
 
 # Host
-Host: https://my-awesome-saas.com
+Host: https://invoice-reminder-gray-tau.vercel.app
 
 # Sitemaps
-Sitemap: https://my-awesome-saas.com/sitemap.xml
+Sitemap: https://invoice-reminder-gray-tau.vercel.app/sitemap.xml
