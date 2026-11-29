@@ -1,0 +1,82 @@
+name: PayFlow Database Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    defaults:
+      run:
+        working-directory: apps/database
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.118.0
+
+      - name: Start isolated Supabase
+        run: supabase start
+
+      - name: Apply all migrations
+        run: supabase db reset --local --no-seed
+
+      - name: Check database schema
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+              table_name text;
+          BEGIN
+              FOREACH table_name IN ARRAY ARRAY[
+                  'clients',
+                  'invoices',
+                  'invoice_reminders',
+                  'reminder_attempts',
+                  'user_plans',
+                  'payflow_admins',
+                  'payflow_admin_logs'
+              ]
+              LOOP
+                  IF to_regclass('public.' || table_name) IS NULL THEN
+                      RAISE EXCEPTION 'Missing table: %', table_name;
+                  END IF;
+
+                  RAISE NOTICE 'PASS: %', table_name;
+              END LOOP;
+
+              IF to_regprocedure(
+                  'public.admin_update_user_plan(uuid,uuid,text)'
+              ) IS NULL THEN
+                  RAISE EXCEPTION 'Missing admin function';
+              END IF;
+
+              IF to_regprocedure(
+                  'public.reserve_reminder(uuid,uuid,text)'
+              ) IS NULL THEN
+                  RAISE EXCEPTION 'Missing reminder function';
+              END IF;
+
+              IF to_regprocedure(
+                  'public.get_effective_plan(uuid)'
+              ) IS NULL THEN
+                  RAISE EXCEPTION 'Missing plan function';
+              END IF;
+
+              RAISE NOTICE 'PASS: Required PayFlow functions';
+          END;
+          $$;
+          SQL
+
+      - name: Stop isolated Supabase
+        if: always()
+        run: supabase stop --no-backup
