@@ -9,6 +9,45 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      user_plans: {
+        Row: {
+          user_id: string
+          plan: string
+          expires_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          plan?: string
+          expires_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          plan?: string
+          expires_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payflow_admins: {
+        Row: {
+          user_id: string
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          created_at?: string
+        }
+        Update: {
+          user_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       content_blog_post_comments: {
         Row: {
           author_id: string
@@ -223,6 +262,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_update_user_plan: {
+        Args: {
+          p_admin_id: string
+          p_user_id: string
+          p_operation: string
+        }
+        Returns: undefined
+      }
       get_effective_plan: {
         Args: {
           p_user_id: string
@@ -369,4 +416,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

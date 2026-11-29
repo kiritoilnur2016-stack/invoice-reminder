@@ -18,6 +18,8 @@ module.exports = {
   priority: 0.7,
 
   exclude: [
+    '/admin',
+    '/admin/*',
     '/about',
     '/dashboard',
     '/dashboard/*',
@@ -37,6 +39,7 @@ module.exports = {
         userAgent: '*',
         allow: '/',
         disallow: [
+          '/admin',
           '/dashboard',
           '/auth/',
           '/api/',

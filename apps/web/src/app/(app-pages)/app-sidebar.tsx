@@ -1,4 +1,5 @@
-﻿import { Suspense } from 'react';
+import { Suspense } from 'react';
+import { createSupabaseAdminClient } from '@/supabase-clients/admin';
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
 
@@ -15,7 +16,31 @@ import { AppSidebarContent } from './app-sidebar-client';
 
 async function SidebarContentWrapper() {
   const { user } = await getCachedLoggedInVerifiedSupabaseUser();
-  return <AppSidebarContent user={user} />;
+    const admin = createSupabaseAdminClient();
+
+  const { data, error } = await admin
+    .from('payflow_admins')
+    .select('user_id')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  return (
+    <>
+      {!error && data && (
+        <SidebarMenu className="px-3 pb-2">
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip="Администрирование" className="text-slate-300 hover:bg-emerald-500/10 hover:text-emerald-400">
+              <Link href="/admin">
+                <FileText className="size-4" />
+                <span>Администрирование</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      )}
+      <AppSidebarContent user={user} />
+    </>
+  );
 }
 
 export async function AppSidebar() {
