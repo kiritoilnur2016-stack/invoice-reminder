@@ -5,8 +5,6 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /auth/
 Disallow: /api/
-Disallow: /private-items
-Disallow: /private-item/
 Disallow: /update-password
 
 # Host

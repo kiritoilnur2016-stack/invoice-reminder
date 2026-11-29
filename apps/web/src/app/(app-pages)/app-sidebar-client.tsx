@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type { User } from '@supabase/supabase-js';
 import {
@@ -76,8 +76,7 @@ export function AppSidebarContent({ user }: { user: User }) {
             <SidebarMenu>
               {navigationItems.map((item) => {
                 const isActive =
-                  pathname === item.url ||
-                  (item.url === '/private-items' && pathname.startsWith('/private-item/'));
+                  pathname === item.url;
                 const Icon = item.icon;
 
                 return (
@@ -156,6 +155,3 @@ export function AppSidebarContent({ user }: { user: User }) {
     </>
   );
 }
-
-
-

@@ -36,8 +36,6 @@ export async function updateSession(request: NextRequest) {
 
   const protectedPages = [
     '/dashboard',
-    '/private-item',
-    '/private-items',
     '/items',
     '/item',
   ] as const;

@@ -29,8 +29,6 @@ module.exports = {
     '/sign-up',
     '/forgot-password',
     '/update-password',
-    '/private-items',
-    '/private-item/*',
   ],
 
   robotsTxtOptions: {
@@ -43,8 +41,6 @@ module.exports = {
           '/dashboard',
           '/auth/',
           '/api/',
-          '/private-items',
-          '/private-item/',
           '/update-password',
         ],
       },
