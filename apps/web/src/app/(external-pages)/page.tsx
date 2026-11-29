@@ -250,7 +250,7 @@ export default function LandingPage() {
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-gray-500">
               <span className="flex items-center gap-2">
                 <Check className="size-4 text-emerald-400" />
-                7 дней бесплатно
+                Бесплатный тариф
               </span>
               <span className="flex items-center gap-2">
                 <Check className="size-4 text-emerald-400" />
@@ -328,69 +328,110 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Тарифы */}
-      <section id="pricing" className="border-y border-white/[0.06] bg-[#101413] py-24">
+            {/* Тарифы */}
+      <section id="pricing" className="border-y border-white/10 bg-[#101413] py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto mb-14 max-w-2xl text-center">
-            <div className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">
+            <div className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
               Тарифы
             </div>
             <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-              Простая и честная цена
+              Выберите свой тариф
             </h2>
             <p className="mt-4 text-gray-400">
-              Все основные инструменты для работы с оплатами в одном тарифе.
+              Начните бесплатно и переходите на Pro, когда ваш бизнес вырастет.
             </p>
           </div>
 
-          <div className="relative mx-auto max-w-md rounded-3xl border border-emerald-400/30 bg-gradient-to-b from-emerald-500/[0.10] to-[#141918] p-8 shadow-2xl shadow-emerald-950/30">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
-              Для бизнеса
+          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+            <div className="flex flex-col rounded-3xl border border-white/10 bg-[#141918] p-8">
+              <h3 className="text-xl font-semibold">Free</h3>
+              <p className="mt-2 text-sm text-gray-400">
+                Для начала работы
+              </p>
+
+              <div className="mt-8 flex items-end gap-2">
+                <span className="text-5xl font-extrabold">0 ₽</span>
+                <span className="pb-2 text-gray-400">/ месяц</span>
+              </div>
+
+              <div className="my-8 h-px bg-white/10" />
+
+              <ul className="flex-1 space-y-4 text-sm text-gray-300">
+                {[
+                  'До 5 неоплаченных счетов',
+                  'База клиентов',
+                  'Финансовая статистика',
+                  'Контроль статусов платежей',
+                  'Экспорт счетов в CSV',
+                ].map(item => (
+                  <li key={item} className="flex items-center gap-3">
+                    <CheckCircle2 className="size-5 shrink-0 text-emerald-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href="/sign-up"
+                className="mt-9 flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 py-4 font-semibold transition hover:bg-white/10"
+              >
+                Начать бесплатно
+                <ArrowRight className="size-4" />
+              </Link>
+              <p className="mt-4 text-center text-xs text-gray-400">
+                Без ограничения срока. Карта не нужна.
+              </p>
             </div>
 
-            <h3 className="text-xl font-semibold">Бизнес</h3>
-            <p className="mt-2 text-sm text-gray-400">
-              Для фрилансеров и небольших агентств
-            </p>
+            <div className="relative flex flex-col rounded-3xl border border-emerald-400/30 bg-gradient-to-b from-emerald-500/10 to-[#141918] p-8">
+              <div className="absolute -top-3 right-6 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white">
+                Для бизнеса
+              </div>
 
-            <div className="mt-8 flex items-end gap-2">
-              <span className="text-5xl font-extrabold tracking-tight">490 ₽</span>
-              <span className="pb-2 text-gray-400">/ месяц</span>
+              <h3 className="text-xl font-semibold">Pro</h3>
+              <p className="mt-2 text-sm text-gray-400">
+                Для активной работы с клиентами
+              </p>
+
+              <div className="mt-8 flex items-end gap-2">
+                <span className="text-5xl font-extrabold">490 ₽</span>
+                <span className="pb-2 text-gray-400">/ месяц</span>
+              </div>
+
+              <div className="my-8 h-px bg-white/10" />
+
+              <ul className="flex-1 space-y-4 text-sm text-gray-300">
+                {[
+                  'Все возможности Free',
+                  'Неограниченное количество счетов',
+                  'Ручные email-напоминания',
+                  'Автоматические напоминания',
+                  'До 20 попыток отправки за 24 часа с учетом общих лимитов',
+                ].map(item => (
+                  <li key={item} className="flex items-center gap-3">
+                    <CheckCircle2 className="size-5 shrink-0 text-emerald-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                disabled
+                className="mt-9 w-full rounded-xl bg-emerald-400/20 py-4 font-semibold text-emerald-300"
+              >
+                Подключение скоро
+              </button>
+
+              <p className="mt-4 text-center text-xs text-gray-400">
+                Платная подписка готовится к запуску.
+              </p>
             </div>
-
-            <div className="my-8 h-px bg-white/10" />
-
-            <ul className="space-y-4 text-sm text-gray-300">
-              {[
-                'Неограниченное количество счетов',
-                'Автоматические напоминания',
-                'Отправка писем клиентам',
-                'Личный кабинет',
-                'Контроль статусов платежей',
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-3">
-                  <CheckCircle2 className="size-5 shrink-0 text-emerald-400" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <Link
-              href="/sign-up"
-              className="mt-9 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 py-4 font-semibold text-gray-950 transition hover:bg-emerald-500"
-            >
-              Начать бесплатно
-              <ArrowRight className="size-4" />
-            </Link>
-
-            <p className="mt-4 text-center text-xs text-gray-500">
-              7 дней бесплатно. Карта не нужна.
-            </p>
           </div>
         </div>
       </section>
-
-      {/* FAQ */}
+{/* FAQ */}
       <section className="py-24">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <div className="mb-12 text-center">

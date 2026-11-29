@@ -188,6 +188,10 @@ const [historyError, setHistoryError] = useState('')
 
       if (!user) throw new Error('Войдите в аккаунт')
 
+      if (!editing && plan === 'free' && unpaidCount !== null && unpaidCount >= 5) {
+        throw new Error('Достигнут лимит бесплатного тарифа: 5 неоплаченных счетов.')
+      }
+
       const values = {
         client_id: selectedClient.id,
         client_name: selectedClient.name,
@@ -297,6 +301,12 @@ const [historyError, setHistoryError] = useState('')
 
     const enabled = !i.auto_reminder_enabled
 
+    if (enabled && plan !== 'pro') {
+      setNotice('')
+      setError('Автоматические напоминания доступны на тарифе Pro.')
+      return
+    }
+
     if (enabled && (i.status !== 'unpaid' || !i.client_email?.trim())) return
 
     lock.current = true
@@ -341,6 +351,11 @@ const [historyError, setHistoryError] = useState('')
   }
 
   async function remind(i: Invoice) {
+    if (plan !== 'pro') {
+      setNotice('')
+      setError('Отправка напоминаний доступна на тарифе Pro.')
+      return
+    }
     if (lock.current || !i.client_email || !window.confirm(`Отправить напоминание на ${i.client_email}?`)) return
 
     lock.current = true
@@ -640,7 +655,7 @@ async function showHistory(i: Invoice) {
                   <div>
                     <p className="font-semibold">PayFlow Pro</p>
                     <p className="mt-1 text-sm text-slate-400">
-                      Безлимитные счета и напоминания
+                      Счета без ограничения количества и email-напоминания
                     </p>
                   </div>
 
