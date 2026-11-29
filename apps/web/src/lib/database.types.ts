@@ -9,6 +9,42 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      payflow_admin_logs: {
+        Row: {
+          id: string
+          admin_user_id: string
+          target_user_id: string
+          action: string
+          old_plan: string
+          new_plan: string
+          old_expires_at: string | null
+          new_expires_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          admin_user_id: string
+          target_user_id: string
+          action: string
+          old_plan: string
+          new_plan: string
+          old_expires_at?: string | null
+          new_expires_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          admin_user_id?: string
+          target_user_id?: string
+          action?: string
+          old_plan?: string
+          new_plan?: string
+          old_expires_at?: string | null
+          new_expires_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       user_plans: {
         Row: {
           user_id: string

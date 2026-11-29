@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { requirePayFlowAdmin } from '@/lib/payflow-admin';
 import { updateUserPlan } from './actions';
+import { AdminHistory } from './AdminHistory';
 
 export const metadata: Metadata = {
   title: 'PayFlow Admin',
@@ -223,6 +224,8 @@ async function AdminContent({
             </div>
           </div>
         </section>
+
+        <AdminHistory />
       </div>
     </main>
   );
