@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const card = 'rounded-2xl border border-white/10 bg-[#101715] p-6';
+const card = 'min-w-0 rounded-2xl border border-white/10 bg-[#101715] p-4 sm:p-6';
 
 async function AdminContent({
   searchParams,
@@ -84,7 +84,7 @@ async function AdminContent({
   ];
 
   return (
-    <main className="min-h-screen bg-[#0b100f] p-6 text-white md:p-10">
+    <main className="min-h-screen bg-[#0b100f] p-4 text-white md:p-10">
       <div className="mx-auto max-w-7xl space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -105,7 +105,7 @@ async function AdminContent({
           </Link>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {stats.map(item => (
             <div key={item.label} className={card}>
               <p className="text-sm text-slate-400">{item.label}</p>
@@ -127,8 +127,8 @@ async function AdminContent({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="text-slate-400">
+            <table className="block w-full text-left text-sm lg:table">
+              <thead className="hidden text-slate-400 lg:table-header-group">
                 <tr>
                   <th className="p-4">Пользователь</th>
                   <th className="p-4">Регистрация</th>
@@ -137,7 +137,7 @@ async function AdminContent({
                   <th className="p-4">Управление</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="block space-y-3 p-3 lg:table-row-group lg:space-y-0 lg:p-0">
                 {users.map(item => {
                   const plan = planMap.get(item.id);
 
@@ -148,8 +148,8 @@ async function AdminContent({
                   const unlimited = isPro && !plan?.expires_at;
 
                   return (
-                    <tr key={item.id} className="border-t border-white/5">
-                      <td className="p-4">
+                    <tr key={item.id} className="block min-w-0 rounded-xl border border-white/10 lg:table-row lg:rounded-none lg:border-0 lg:border-t">
+                      <td className="block break-all px-4 py-2 lg:table-cell lg:break-normal lg:p-4">
                         <p>{item.email ?? '—'}</p>
                         {item.id === user.id && (
                           <p className="mt-1 text-xs text-emerald-400">
@@ -158,11 +158,11 @@ async function AdminContent({
                         )}
                       </td>
 
-                      <td className="p-4 text-slate-300">
-                        {new Date(item.created_at).toLocaleDateString('ru-RU')}
+                      <td className="block px-4 py-2 text-slate-300 lg:table-cell lg:p-4">
+                        <span className="mr-2 text-xs text-slate-400 lg:hidden">Регистрация:</span>{new Date(item.created_at).toLocaleDateString('ru-RU')}
                       </td>
 
-                      <td className="p-4">
+                      <td className="block break-all px-4 py-2 lg:table-cell lg:break-normal lg:p-4">
                         <span className={isPro
                           ? 'rounded-full bg-emerald-500/10 px-3 py-1 text-emerald-400'
                           : 'rounded-full bg-white/5 px-3 py-1 text-slate-300'}>
@@ -170,7 +170,7 @@ async function AdminContent({
                         </span>
                       </td>
 
-                      <td className="p-4 text-slate-300">
+                      <td className="block px-4 py-2 text-slate-300 lg:table-cell lg:p-4">
                         {isPro
                           ? plan?.expires_at
                             ? new Date(plan.expires_at).toLocaleDateString('ru-RU')
@@ -178,7 +178,7 @@ async function AdminContent({
                           : '—'}
                       </td>
 
-                      <td className="p-4">
+                      <td className="block break-all px-4 py-2 lg:table-cell lg:break-normal lg:p-4">
                         <form action={updateUserPlan} className="flex flex-wrap gap-2">
                           <input type="hidden" name="userId" value={item.id} />
 

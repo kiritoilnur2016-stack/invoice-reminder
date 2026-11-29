@@ -74,8 +74,8 @@ export async function AdminHistory() {
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-slate-400">
+          <table className="block w-full text-left text-sm lg:table">
+            <thead className="hidden text-slate-400 lg:table-header-group">
               <tr>
                 <th className="p-4">Дата</th>
                 <th className="p-4">Администратор</th>
@@ -85,25 +85,25 @@ export async function AdminHistory() {
                 <th className="p-4">Срок подписки</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block space-y-3 p-3 lg:table-row-group lg:space-y-0 lg:p-0">
               {logs.map(log => (
-                <tr key={log.id} className="border-t border-white/5">
-                  <td className="whitespace-nowrap p-4 text-slate-300">
+                <tr key={log.id} className="block min-w-0 rounded-xl border border-white/10 lg:table-row lg:rounded-none lg:border-0 lg:border-t">
+                  <td className="block px-4 py-2 text-slate-300 lg:table-cell lg:whitespace-nowrap lg:p-4">
                     {formatDate(log.created_at)}
                   </td>
-                  <td className="p-4">
-                    {emails.get(log.admin_user_id) ?? log.admin_user_id}
+                  <td className="block break-all px-4 py-2 lg:table-cell lg:break-normal lg:p-4">
+                    <span className="block text-xs text-slate-400 lg:hidden">Администратор</span>{emails.get(log.admin_user_id) ?? log.admin_user_id}
                   </td>
-                  <td className="p-4">
-                    {emails.get(log.target_user_id) ?? log.target_user_id}
+                  <td className="block break-all px-4 py-2 lg:table-cell lg:break-normal lg:p-4">
+                    <span className="block text-xs text-slate-400 lg:hidden">Пользователь</span>{emails.get(log.target_user_id) ?? log.target_user_id}
                   </td>
-                  <td className="p-4 text-emerald-400">
+                  <td className="block px-4 py-2 text-emerald-400 lg:table-cell lg:p-4">
                     {actionLabels[log.action] ?? log.action}
                   </td>
-                  <td className="whitespace-nowrap p-4">
+                  <td className="block px-4 py-2 lg:table-cell lg:whitespace-nowrap lg:p-4">
                     {log.old_plan.toUpperCase()} → {log.new_plan.toUpperCase()}
                   </td>
-                  <td className="whitespace-nowrap p-4 text-slate-300">
+                  <td className="block px-4 py-2 text-slate-300 lg:table-cell lg:whitespace-nowrap lg:p-4">
                     <p>Было: {log.old_plan === 'pro' && !log.old_expires_at
                       ? 'Бессрочно'
                       : formatDate(log.old_expires_at)}</p>
