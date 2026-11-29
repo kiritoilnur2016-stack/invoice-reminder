@@ -78,6 +78,7 @@ export async function sendReminderEmail(invoiceId: string) {
     if (reservation !== 'ok') {
       const messages: Record<string, string> = {
         cooldown: 'Повторите отправку через 5 минут.',
+        pro_required: 'Отправка напоминаний доступна на тарифе Pro.',
         daily_limit: 'Достигнут лимит: 20 попыток за 24 часа.',
         not_found: 'Счёт не найден.',
         not_unpaid: 'Счёт не является неоплаченным.',
