@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 const footerLinks = [
+  { href: '/privacy', label: 'Конфиденциальность' },
+  { href: '/terms', label: 'Условия использования' },
+  { href: '/contacts', label: 'Контакты' },
   { href: '/about', label: 'О сервисе' },
   { href: '/login', label: 'Войти' },
   { href: '/sign-up', label: 'Создать аккаунт' },

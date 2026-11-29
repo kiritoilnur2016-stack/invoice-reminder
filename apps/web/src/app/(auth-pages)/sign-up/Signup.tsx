@@ -121,6 +121,20 @@ export function SignUp({ next }: { next?: string }) {
           />
         </div>
 
+        <div className="rounded-lg border border-white/10 p-3 text-xs leading-5 text-slate-400">
+          PayFlow находится на этапе подготовки к запуску.
+          Ознакомьтесь с предварительными документами:
+          {' '}
+          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline">
+            условия использования
+          </Link>
+          {' '}и{' '}
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline">
+            политика конфиденциальности
+          </Link>.
+          Не используйте реальные данные клиентов для тестирования.
+        </div>
+
         {message && (
           <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
             {message}
