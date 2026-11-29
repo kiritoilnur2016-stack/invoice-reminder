@@ -60,6 +60,8 @@ export default function DashboardPage() {
   const [clients, setClients] = useState<Client[]>([])
   const [selectedClientId, setSelectedClientId] = useState('')
   const [loading, setLoading] = useState(true)
+  const [plan, setPlan] = useState<'free' | 'pro' | null>(null)
+  const [unpaidCount, setUnpaidCount] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState('')
@@ -86,7 +88,7 @@ const [historyError, setHistoryError] = useState('')
         throw new Error('Не удалось подтвердить авторизацию')
       }
 
-      const [invoiceResult, clientResult] = await Promise.all([
+      const [invoiceResult, clientResult, planResult, countResult] = await Promise.all([
         supabase
           .from('invoices')
           .select('*')
@@ -97,17 +99,36 @@ const [historyError, setHistoryError] = useState('')
           .from('clients')
           .select('id, name, email')
           .eq('user_id', user.id)
-          .order('name')
+          .order('name'),
+
+        supabase.rpc('get_effective_plan', {
+          p_user_id: user.id
+        }),
+
+        supabase
+          .from('invoices')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+          .eq('status', 'unpaid')
       ])
 
       if (invoiceResult.error) throw invoiceResult.error
       if (clientResult.error) throw clientResult.error
+      if (planResult.error) throw planResult.error
+      if (countResult.error) throw countResult.error
+
+      if (planResult.data !== 'free' && planResult.data !== 'pro') {
+        throw new Error('Не удалось определить тариф')
+      }
+
+      setPlan(planResult.data)
+      setUnpaidCount(countResult.count)
 
       setInvoices((invoiceResult.data ?? []) as Invoice[])
       setClients((clientResult.data ?? []) as Client[])
 
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось загрузить данные')
+      setError(getPayFlowError(e, 'Не удалось загрузить данные'))
     } finally {
       setLoading(false)
     }
@@ -194,7 +215,7 @@ const [historyError, setHistoryError] = useState('')
       await refresh()
 
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось сохранить счёт')
+      setError(getPayFlowError(e, 'Не удалось сохранить счёт'))
     } finally {
       lock.current = false
       setBusy('')
@@ -228,7 +249,7 @@ const [historyError, setHistoryError] = useState('')
       await refresh()
 
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось обновить счёт')
+      setError(getPayFlowError(e, 'Не удалось обновить счёт'))
     } finally {
       lock.current = false
       setBusy('')
@@ -264,7 +285,7 @@ const [historyError, setHistoryError] = useState('')
       await refresh()
 
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось удалить счёт')
+      setError(getPayFlowError(e, 'Не удалось удалить счёт'))
     } finally {
       lock.current = false
       setBusy('')
@@ -311,9 +332,7 @@ const [historyError, setHistoryError] = useState('')
 
     } catch (e) {
       setError(
-        e instanceof Error
-          ? e.message
-          : 'Не удалось изменить настройку напоминаний'
+        getPayFlowError(e, 'Не удалось изменить настройку напоминаний')
       )
     } finally {
       lock.current = false
@@ -338,7 +357,7 @@ const [historyError, setHistoryError] = useState('')
 await refresh()
 
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Ошибка отправки')
+      setError(getPayFlowError(e, 'Ошибка отправки'))
     } finally {
       lock.current = false
       setBusy('')
@@ -361,7 +380,7 @@ async function showHistory(i: Invoice) {
     setReminders(result.reminders as Reminder[])
   } catch (e) {
     setHistoryError(
-      e instanceof Error ? e.message : 'Ошибка загрузки истории'
+      getPayFlowError(e, 'Ошибка загрузки истории')
     )
   } finally {
     setHistoryLoading(false)
@@ -562,6 +581,89 @@ async function showHistory(i: Invoice) {
             {open ? 'Закрыть форму' : '+ Новый счёт'}
           </button>
         </header>
+
+          <section className="rounded-2xl border border-emerald-400/20 bg-[#141c19] p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">
+                  Ваш тариф
+                </p>
+                <h2 className="mt-2 text-xl font-bold">
+                  {loading || plan === null
+                    ? 'Тариф PayFlow'
+                    : plan === 'pro'
+                      ? 'PayFlow Pro'
+                      : 'Бесплатный тариф'}
+                </h2>
+              </div>
+
+              {plan !== null && !loading && (
+                <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                  {plan.toUpperCase()}
+                </span>
+              )}
+            </div>
+
+            {loading ? (
+              <p className="mt-4 text-sm text-slate-400">
+                Загружаем информацию о тарифе...
+              </p>
+            ) : plan === null || unpaidCount === null ? (
+              <p className="mt-4 text-sm text-slate-400">
+                Информация о тарифе недоступна.
+              </p>
+            ) : plan === 'free' ? (
+              <>
+                <div className="mt-5 flex items-center justify-between gap-3 text-sm">
+                  <span className="text-slate-300">
+                    Неоплаченные счета
+                  </span>
+                  <span className="font-semibold">
+                    {unpaidCount} из 5
+                  </span>
+                </div>
+
+                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-emerald-400 transition-all"
+                    style={{
+                      width: `${Math.min(100, unpaidCount / 5 * 100)}%`
+                    }}
+                  />
+                </div>
+
+                <p className="mt-3 text-xs text-slate-400">
+                  Доступно ещё счетов: {Math.max(0, 5 - unpaidCount)}
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                  <div>
+                    <p className="font-semibold">PayFlow Pro</p>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Безлимитные счета и напоминания
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="font-bold text-emerald-400">
+                      490 ₽ / месяц
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Подключение скоро
+                    </p>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="mt-4 space-y-2 text-sm text-slate-300">
+                <p>Неоплаченные счета: {unpaidCount}</p>
+                <p className="text-emerald-400">
+                  Лимит количества счетов отсутствует
+                </p>
+                <p>Доступ к ручным и автоматическим напоминаниям</p>
+              </div>
+            )}
+          </section>
 
         {error && (
           <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-300">
@@ -930,4 +1032,23 @@ async function showHistory(i: Invoice) {
       </div>
     </main>
   )
+}
+
+function getPayFlowError(error: unknown, fallback: string) {
+  const message =
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error
+      ? String(error.message)
+      : ''
+
+  if (message.includes('FREE_INVOICE_LIMIT')) {
+    return 'На тарифе Free доступно до 5 неоплаченных счетов. Для увеличения лимита необходим Pro.'
+  }
+
+  if (message.includes('PRO_REQUIRED_AUTO')) {
+    return 'Автоматические напоминания доступны на тарифе Pro.'
+  }
+
+  return message || fallback
 }

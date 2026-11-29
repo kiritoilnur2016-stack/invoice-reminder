@@ -223,6 +223,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_effective_plan: {
+        Args: {
+          p_user_id: string
+        }
+        Returns: string
+      }
       reserve_reminder: {
         Args: {
           p_invoice_id: string
