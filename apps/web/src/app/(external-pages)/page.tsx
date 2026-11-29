@@ -197,10 +197,10 @@ export default function LandingPage() {
               Войти
             </Link>
             <Link
-              href="/sign-up"
+              href="/demo"
               className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-gray-950 transition hover:bg-emerald-100"
             >
-              Попробовать
+              Демо
             </Link>
           </nav>
         </div>
@@ -240,10 +240,10 @@ export default function LandingPage() {
                 <ArrowRight className="size-5" />
               </Link>
               <Link
-                href="#features"
+                href="/demo"
                 className="inline-flex items-center justify-center rounded-xl border border-white/15 px-7 py-4 font-semibold text-gray-200 transition hover:border-white/30 hover:bg-white/5"
               >
-                Узнать больше
+                Попробовать демо
               </Link>
             </div>
 
